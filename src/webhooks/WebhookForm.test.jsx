@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WebhookForm from './WebhookForm'
-import { MOCK_EVENTS, MANY_EVENTS, MOCK_MUNICIPALITIES, MOCK_REFS } from './fixtures'
+import { MOCK_EVENTS, MANY_EVENTS, MANY_IPMA_REGION_OPTIONS, MOCK_MUNICIPALITIES, MOCK_REFS } from './fixtures'
 import { resetOptionsSourceCache } from './geo'
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -211,6 +211,126 @@ describe('WebhookForm', () => {
   it('shows search when the catalog is large', () => {
     renderForm({ catalog: MANY_EVENTS })
     expect(screen.getByPlaceholderText('Pesquisar eventos, conectores…')).toBeInTheDocument()
+  })
+
+  function catalogWithManyIpmaRegions() {
+    return MOCK_EVENTS.map(ev => {
+      if (ev.name !== 'ipma.warning.new') return ev
+      return {
+        ...ev,
+        filters: ev.filters.map(f => (
+          f.key === 'region' ? { ...f, options: MANY_IPMA_REGION_OPTIONS } : f
+        )),
+      }
+    })
+  }
+
+  it('lets the user pick several districts and lists concelhos from all of them', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('checkbox', { name: /Preços de combustíveis/i }))
+
+    const distrito = screen.getByLabelText('Distrito')
+    await user.click(distrito)
+    await user.click(await screen.findByRole('option', { name: /Castelo Branco/ }))
+    expect(screen.getByRole('option', { name: /Lisboa/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Porto/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('option', { name: /Lisboa/ }))
+
+    const concelho = screen.getByLabelText('Concelho')
+    await user.click(concelho)
+    expect(await screen.findByRole('option', { name: /Fundão/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Lisboa/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Porto/ })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('URL de destino (HTTPS)'), 'https://api.meusite.pt/hook')
+    await user.click(screen.getByRole('button', { name: 'Criar webhook' }))
+
+    expect(post.mock.calls[0][1].filters).toEqual({
+      'fuel.prices.updated': { district: ['05', '11'] },
+    })
+  })
+
+  it('lists all concelhos when no district is selected', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('checkbox', { name: /Preços de combustíveis/i }))
+    await user.click(screen.getByLabelText('Concelho'))
+
+    expect(await screen.findByRole('option', { name: /Fundão/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Lisboa/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Porto/ })).toBeInTheDocument()
+  })
+
+  it('limits concelhos to one selected district', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('checkbox', { name: /Nova ocorrência da Proteção Civil/i }))
+    await user.click(screen.getByLabelText('Distrito'))
+    await user.click(await screen.findByRole('option', { name: /Castelo Branco/ }))
+    await user.click(screen.getByLabelText('Concelho'))
+
+    expect(await screen.findByRole('option', { name: /Fundão/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Lisboa/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Porto/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps other IPMA regions available after picking one and lists concelhos from all selected regions', async () => {
+    const user = userEvent.setup()
+    renderForm({ catalog: catalogWithManyIpmaRegions() })
+
+    await user.click(screen.getByRole('checkbox', { name: /Novo aviso meteorológico/i }))
+
+    const region = screen.getByLabelText('Região (código IPMA)')
+    await user.click(region)
+    await user.click(await screen.findByRole('option', { name: /Castelo Branco/ }))
+    expect(screen.getByRole('option', { name: /Lisboa/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('option', { name: /Lisboa/ }))
+
+    const concelho = screen.getByLabelText('Concelho (mapeado à área do distrito)')
+    await user.click(concelho)
+    expect(await screen.findByRole('option', { name: /Fundão/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Lisboa/ })).toBeInTheDocument()
+  })
+
+  it('loads a stored district string and allows adding another', async () => {
+    const user = userEvent.setup()
+    renderForm({
+      mode: 'edit',
+      webhook: {
+        id: 'wh_1',
+        url: 'https://api.meusite.pt/hook',
+        events: ['fuel.prices.updated'],
+        filters: { 'fuel.prices.updated': { district: '05' } },
+      },
+    })
+
+    expect(screen.getByLabelText('URL de destino (HTTPS)')).toHaveValue('https://api.meusite.pt/hook')
+    expect(await screen.findByLabelText('Remover Castelo Branco')).toBeInTheDocument()
+
+    await user.click(screen.getByLabelText('Distrito'))
+    await user.click(await screen.findByRole('option', { name: /Lisboa/ }))
+    await user.click(screen.getByRole('button', { name: 'Guardar alterações' }))
+
+    expect(patch.mock.calls[0][1].filters['fuel.prices.updated'].district).toEqual(['05', '11'])
+  })
+
+  it('loads stored district arrays as chips', async () => {
+    renderForm({
+      mode: 'edit',
+      webhook: {
+        id: 'wh_1',
+        url: 'https://api.meusite.pt/hook',
+        events: ['anpc.incident.new'],
+        filters: { 'anpc.incident.new': { district: ['05', '11'] } },
+      },
+    })
+
+    expect(await screen.findByLabelText('Remover Castelo Branco')).toBeInTheDocument()
+    expect(screen.getByLabelText('Remover Lisboa')).toBeInTheDocument()
   })
 
   it('passes the create response including the one-time secret to the parent', async () => {

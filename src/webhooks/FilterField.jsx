@@ -23,6 +23,10 @@ function emitValue(multiple, list) {
   return list[0] ?? ''
 }
 
+function isMunicipalityFilter(filter) {
+  return sourceKind(filter?.options_source) === 'municipality' || filter?.key === 'municipality'
+}
+
 function precisionNote(filter) {
   const precision = String(filter?.precision || '').toLowerCase()
   if (precision === 'distrito' || (precision === 'district' && filter.key === 'municipality')) {
@@ -82,8 +86,11 @@ export default function FilterField({
     return () => { cancelled = true }
   }, [filter, getJson, kind, seeded])
 
+  const restrictToDistricts = isMunicipalityFilter(filter)
   const allOptions = inlineOptions(filter).length ? inlineOptions(filter) : (remote.length ? remote : seeded)
-  const options = restrictOptionsByDistricts(allOptions, districtCodes)
+  const options = restrictToDistricts
+    ? restrictOptionsByDistricts(allOptions, districtCodes)
+    : allOptions
   const status = allOptions.length
     ? 'ready'
     : (fetchFailed ? 'error' : (filter.options_source ? 'loading' : 'ready'))
@@ -98,13 +105,14 @@ export default function FilterField({
   }, [allOptions, value, multiple])
 
   useEffect(() => {
+    if (!restrictToDistricts) return
     if (!options.length || value == null || value === '') return
     if (!districtCodes.length) return
     const allowed = new Set(options.map(opt => opt.value))
     const current = asValueList(value).map(String)
     const next = current.filter(item => allowed.has(item))
     if (next.length !== current.length) onChangeRef.current(emitValue(multiple, next))
-  }, [districtCodes, options, value, multiple])
+  }, [restrictToDistricts, districtCodes, options, value, multiple])
 
   const handleSearchFallback = useCallback((query) => {
     if (!filter.options_source || allOptions.length >= 300 || !query.trim()) {
@@ -114,14 +122,18 @@ export default function FilterField({
     searchOptionsSource(filter.options_source, query.trim(), getJson)
       .then(rows => {
         const mapped = (rows || []).map(row => optionFromRow(row, kind)).filter(Boolean)
-        setRemoteQueryHits(restrictOptionsByDistricts(mapped, districtCodes))
+        setRemoteQueryHits(
+          restrictToDistricts ? restrictOptionsByDistricts(mapped, districtCodes) : mapped
+        )
       })
       .catch(() => setRemoteQueryHits(current => (current.length ? [] : current)))
-  }, [filter.options_source, allOptions.length, getJson, kind, districtCodes])
+  }, [filter.options_source, allOptions.length, getJson, kind, districtCodes, restrictToDistricts])
 
   const helper = precisionNote(filter)
-  const emptyText = districtCodes.length
-    ? 'Nenhum concelho neste distrito.'
+  const emptyText = restrictToDistricts && districtCodes.length
+    ? (districtCodes.length === 1
+      ? 'Nenhum concelho neste distrito.'
+      : 'Nenhum concelho nestes distritos.')
     : 'Nenhuma opção.'
 
   if (filter.options_source || (filter.type === 'enum' && (filter.options || []).length >= SEARCHABLE_THRESHOLD && multiple)) {
@@ -136,7 +148,12 @@ export default function FilterField({
         value={value}
         multiple={multiple}
         loading={status === 'loading'}
-        placeholder={kind === 'municipality' ? 'Pesquisar concelho…' : 'Pesquisar…'}
+        placeholder={
+          kind === 'municipality' ? 'Pesquisar concelho…'
+            : kind === 'district' ? 'Pesquisar distrito…'
+              : filter.key === 'region' ? 'Pesquisar região…'
+                : 'Pesquisar…'
+        }
         emptyText={status === 'error' ? 'Não foi possível carregar as opções.' : emptyText}
         helperText={helper}
         onChange={next => {
