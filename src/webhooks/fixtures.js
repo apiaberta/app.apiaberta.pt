@@ -22,11 +22,60 @@ export const MOCK_REFS = {
   ],
 }
 
+export const DISTRICT_OPTIONS = [
+  { value: '01', label_pt: 'Aveiro' },
+  { value: '05', label_pt: 'Castelo Branco' },
+  { value: '06', label_pt: 'Coimbra' },
+  { value: '08', label_pt: 'Faro' },
+  { value: '11', label_pt: 'Lisboa' },
+  { value: '13', label_pt: 'Porto' },
+  { value: '14', label_pt: 'Santarém' },
+  { value: '15', label_pt: 'Setúbal' },
+]
+
+function districtFilter(extra = {}) {
+  return {
+    key: 'district',
+    label_pt: extra.label_pt || 'Distrito',
+    type: 'enum',
+    match: 'equals',
+    multiple: true,
+    precision: extra.precision || 'district',
+    options: DISTRICT_OPTIONS,
+    options_source: '/v1/geo/districts',
+  }
+}
+
+function municipalityFilter(extra = {}) {
+  return {
+    key: 'municipality',
+    label_pt: extra.label_pt || 'Concelho',
+    type: 'enum',
+    match: extra.match || 'equals',
+    multiple: true,
+    precision: extra.precision || 'municipality',
+    options_source: '/v1/geo/municipalities',
+    aliases: extra.aliases,
+  }
+}
+
 const IPMA_REGION_OPTIONS = [
   { value: 'LSB', label_pt: 'Lisboa' },
   { value: 'PTO', label_pt: 'Porto' },
   { value: 'CBO', label_pt: 'Castelo Branco' },
   { value: 'CBR', label_pt: 'Coimbra' },
+]
+
+export const MANY_IPMA_REGION_OPTIONS = [
+  { value: 'LSB', label_pt: 'Lisboa' },
+  { value: 'PTO', label_pt: 'Porto' },
+  { value: 'AVR', label_pt: 'Aveiro' },
+  { value: 'CBO', label_pt: 'Castelo Branco' },
+  { value: 'CBR', label_pt: 'Coimbra' },
+  { value: 'FAR', label_pt: 'Faro' },
+  { value: 'BRG', label_pt: 'Braga' },
+  { value: 'GDA', label_pt: 'Guarda' },
+  { value: 'STM', label_pt: 'Santarém' },
 ]
 
 const IPMA_LEVEL_OPTIONS = [
@@ -90,7 +139,23 @@ export const MOCK_EVENTS = [
     description: 'Fired when DGEG publishes new fuel price data',
     geo_precision: 'municipality',
     payload_fields: ['date', 'diesel_avg', 'gasoline95_avg', 'lpg_avg', 'records'],
-    filters: [],
+    filters: [
+      districtFilter(),
+      municipalityFilter(),
+    ],
+  },
+  {
+    name: 'anpc.incident.new',
+    service: '/v1/anpc',
+    label_pt: 'Nova ocorrência da Proteção Civil',
+    description_pt: 'Ocorrência nova da ANEPC',
+    description: 'New ANPC incident',
+    geo_precision: 'municipality',
+    payload_fields: ['id', 'district', 'district_code', 'concelho', 'municipality_code'],
+    filters: [
+      districtFilter(),
+      municipalityFilter({ aliases: ['concelho', 'local'] }),
+    ],
   },
   {
     name: 'anpc.warning.new',

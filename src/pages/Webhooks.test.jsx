@@ -186,6 +186,40 @@ describe('Webhooks page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível gerar o novo segredo.')
   })
 
+  it('shows selected districts and concelhos on the webhook card', async () => {
+    get.mockImplementation(path => {
+      if (String(path) === '/v1/webhooks') {
+        return Promise.resolve({
+          data: {
+            data: [{
+              ...EXISTING,
+              events: ['fuel.prices.updated'],
+              filters: {
+                'fuel.prices.updated': {
+                  district: ['05', '11'],
+                  municipality: ['0504', '1106'],
+                },
+              },
+            }],
+          },
+        })
+      }
+      if (String(path) === '/v1/webhooks/events') {
+        return Promise.resolve({ data: { events: MOCK_EVENTS, refs: MOCK_REFS } })
+      }
+      return Promise.resolve({ data: { data: [] } })
+    })
+
+    renderPage()
+
+    expect(await screen.findByText(
+      'Preços de combustíveis atualizados · distrito é Castelo Branco ou Lisboa'
+    )).toBeInTheDocument()
+    expect(screen.getByText(
+      'Preços de combustíveis atualizados · concelho é Fundão ou Lisboa'
+    )).toBeInTheDocument()
+  })
+
   it('does not rotate when the confirmation is cancelled', async () => {
     const user = userEvent.setup()
 

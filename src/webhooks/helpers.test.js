@@ -150,6 +150,18 @@ describe('formatFilterSummary', () => {
       'Novo aviso meteorológico · nível mínimo ≥ Vermelho'
     )
   })
+
+  it('joins several districts and concelhos with ou', () => {
+    const event = MOCK_EVENTS.find(e => e.name === 'fuel.prices.updated')
+    const district = event.filters.find(f => f.key === 'district')
+    const municipality = event.filters.find(f => f.key === 'municipality')
+    expect(formatFilterSummary(event, district, ['05', '11'], MOCK_REFS)).toBe(
+      'Preços de combustíveis atualizados · distrito é Castelo Branco ou Lisboa'
+    )
+    expect(formatFilterSummary(event, municipality, ['0504', '1106'], MOCK_REFS)).toBe(
+      'Preços de combustíveis atualizados · concelho é Fundão ou Lisboa'
+    )
+  })
 })
 
 describe('listActiveFilterSummaries', () => {
@@ -163,6 +175,20 @@ describe('listActiveFilterSummaries', () => {
       MOCK_REFS
     )
     expect(lines).toEqual(['Novo contrato público · concelho é Fundão'])
+  })
+
+  it('lists several stored districts on the card', () => {
+    const lines = listActiveFilterSummaries(
+      {
+        events: ['fuel.prices.updated'],
+        filters: { 'fuel.prices.updated': { district: ['05', '11'] } },
+      },
+      MOCK_EVENTS,
+      MOCK_REFS
+    )
+    expect(lines).toEqual([
+      'Preços de combustíveis atualizados · distrito é Castelo Branco ou Lisboa',
+    ])
   })
 })
 

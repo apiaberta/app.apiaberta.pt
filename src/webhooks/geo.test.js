@@ -38,6 +38,29 @@ describe('restrictOptionsByDistricts', () => {
     ])
     expect(IPMA_AREA_TO_DISTRICT.CBO).toBe('05')
   })
+
+  it('unions concelhos from several districts and IPMA regions', () => {
+    const options = MOCK_MUNICIPALITIES.map(row => optionFromRow(row, 'municipality'))
+    const restricted = restrictOptionsByDistricts(
+      options,
+      siblingDistrictCodes({ district: ['05', '11'], region: ['PTO'] })
+    )
+    expect(restricted.map(o => o.label)).toEqual([
+      'Belmonte',
+      'Castelo Branco',
+      'Covilhã',
+      'Fundão',
+      'Vila Velha de Ródão',
+      'Lisboa',
+      'Porto',
+    ])
+  })
+
+  it('maps several IPMA regions to their districts', () => {
+    expect(siblingDistrictCodes({ region: ['CBO', 'LSB'] }).sort()).toEqual(['05', '11'])
+    expect(siblingDistrictCodes({ district: '05' })).toEqual(['05'])
+    expect(siblingDistrictCodes({})).toEqual([])
+  })
 })
 
 describe('fetchAllFromSource', () => {
