@@ -511,14 +511,14 @@ export const APIS = [
   },
   {
     id: 'geo',
-    title: 'Dados geográficos (geoapi.pt)',
+    title: 'Dados geográficos',
     prefix: '/v1/geo',
     version: '1.0.1',
     description:
-      'Distritos, municípios, freguesias e pesquisa de código postal. Hierarquia administrativa com dados CAOP via geoapi.pt; CTT para códigos postais.',
+      'Distritos, municípios, freguesias e pesquisa de código postal. Hierarquia administrativa com base na Carta Administrativa Oficial de Portugal (CAOP, DGT).',
     source: {
-      entity: 'geoapi.pt (CAOP / CTT)',
-      url: 'https://geoapi.pt',
+      entity: 'DGT — CAOP',
+      url: 'https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop',
     },
     endpoints: [
       ep('/v1/geo/districts', 'Lista de distritos', [
@@ -541,7 +541,7 @@ export const APIS = [
       ep('/v1/geo/parishes', 'Freguesias (filtro por município)', [
         p('municipality', 'string', { example: 'Alenquer', desc: 'Nome do município. Lisboa devolveu 0 resultados.' }),
       ]),
-      ep('/v1/geo/postal/:code', 'Pesquisa de código postal (proxy geoapi.pt)', [
+      ep('/v1/geo/postal/:code', 'Pesquisa de código postal', [
         p('code', 'string', { required: true, in: 'path', example: '1000-001', desc: 'Formato XXXX-XXX.' }),
       ]),
       ep('/v1/geo/meta', 'Contagens e last_sync'),

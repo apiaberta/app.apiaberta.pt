@@ -52,7 +52,7 @@ describe('docs routes', () => {
     renderDocs('/docs/geo')
     expect(screen.getByRole('heading', { name: /Dados geográficos/ })).toBeInTheDocument()
     expect(screen.getByText('/v1/geo/postal/:code')).toBeInTheDocument()
-    expect(document.title).toMatch(/geoapi/)
+    expect(document.title).toMatch(/Dados geográficos/)
   })
 
   it('redirects legacy /docs#geo to /docs/geo', async () => {
