@@ -6,7 +6,8 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
-import Docs from './pages/Docs'
+import DocsLayout from './pages/docs/DocsLayout'
+import DocsArticle from './pages/docs/DocsArticle'
 import Admin from './pages/Admin'
 import Webhooks from './pages/Webhooks'
 import Playground from './pages/Playground'
@@ -24,7 +25,10 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/docs" element={<Docs />} />
+          <Route path="/docs" element={<DocsLayout />}>
+            <Route index element={<DocsArticle />} />
+            <Route path=":slug" element={<DocsArticle />} />
+          </Route>
           <Route path="/admin" element={<Admin />} />
           <Route path="/webhooks" element={<Webhooks />} />
           <Route path="/playground" element={<Playground />} />
