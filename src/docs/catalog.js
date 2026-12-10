@@ -95,7 +95,7 @@ export const APIS = [
     prefix: '/v1/ipma',
     version: '1.1.0',
     description:
-      'Previsões meteorológicas, avisos e catálogo sísmico do Instituto Português do Mar e da Atmosfera. As previsões cobrem distritos e ilhas (35 localizações). Os sismos estão na secção seguinte.',
+      'Previsões meteorológicas, avisos e catálogo sísmico do Instituto Português do Mar e da Atmosfera. As previsões cobrem distritos e ilhas (35 localizações). Os sismos estão na página Sismos (IPMA).',
     source: {
       entity: 'IPMA — Instituto Português do Mar e da Atmosfera',
       url: 'https://api.ipma.pt',
