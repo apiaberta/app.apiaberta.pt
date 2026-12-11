@@ -24,6 +24,7 @@ export const NAV = [
   { href: '#gtfs', label: 'Horários (GTFS)' },
   { href: '#parlamento', label: 'Parlamento' },
   { href: '#sns', label: 'SNS Transparência' },
+  { href: '#farmacias', label: 'Farmácias' },
 ]
 
 const GET = 'GET'
@@ -1122,6 +1123,83 @@ export const APIS = [
       '/urgencias/latest declara period 2026-07 mas inclui entidades cujo último mês é 2023-12 (instituições encerradas ou deixadas de reportar).',
       'Tempos de espera em urgência em tempo real não fazem parte deste connector.',
       'A metadado license veio null.',
+    ],
+  },
+  {
+    id: 'farmacias',
+    title: 'Farmácias e Farmácias de Serviço',
+    prefix: '/v1/farmacias',
+    version: '1.0.0',
+    description:
+      'Catálogo nacional de farmácias (Infarmed) e farmácias de serviço do dia (9h–9h, hora de Lisboa, Linha 1400 / ANF).',
+    sources: [
+      {
+        entity: 'INFARMED — Autoridade Nacional do Medicamento e Produtos de Saúde, I.P.',
+        url: 'https://extranet.infarmed.pt/LicenciamentoMais-fo/pages/public/listaFarmacias.xhtml',
+      },
+      {
+        entity: 'Linha 1400 / ANF',
+        url: 'https://www.1400safe.pt/',
+      },
+    ],
+    endpoints: [
+      ep('/v1/farmacias', 'Catálogo nacional de farmácias (Infarmed).', [
+        p('q', 'string', { example: 'circular', desc: 'Pesquisa de texto no nome.' }),
+        p('municipality', 'string', { example: '1106', desc: 'Código INE do concelho (ex.: 1106 = Lisboa). O nome do concelho não é aceite.' }),
+        p('district', 'string', { example: 'Lisboa', desc: 'Nome ou código INE do distrito (11 = Lisboa).' }),
+        p('page', 'integer', { example: '1' }),
+        p('limit', 'integer', { example: '1', desc: 'Predefinição 20, máximo 100.' }),
+      ]),
+      ep('/v1/farmacias/:id', 'Detalhe de uma farmácia pelo número de alvará Infarmed.', [
+        p('id', 'string', { required: true, in: 'path', example: '2533', desc: 'Número de alvará Infarmed.' }),
+      ]),
+      ep('/v1/farmacias/servico', 'Farmácias de serviço neste momento (turno 9h–9h, hora de Lisboa).', [
+        p('municipality', 'string', { example: '1106', desc: 'Código INE do concelho.' }),
+        p('district', 'string', { example: 'Lisboa', desc: 'Nome ou código INE do distrito.' }),
+        p('page', 'integer', { example: '1' }),
+        p('limit', 'integer', { example: '1', desc: 'Predefinição 20, máximo 100.' }),
+      ]),
+      ep('/v1/farmacias/servico/:municipality', 'Farmácias de serviço num concelho (código INE).', [
+        p('municipality', 'string', { required: true, in: 'path', example: '1106', desc: 'Código INE do concelho (ex.: 1106 = Lisboa).' }),
+      ]),
+      ep('/v1/farmacias/municipios', 'Lista de concelhos com contagens de farmácias.'),
+      ep('/v1/farmacias/meta', 'Metadados do conector, fontes, frequência de actualização e estatísticas.'),
+    ],
+    curl: `curl "https://api.apiaberta.pt/v1/farmacias?limit=1"`,
+    responseLabel: '200 OK — /v1/farmacias?limit=1',
+    response: `{
+  "data": [
+    {
+      "id": "2533",
+      "license_number": "2533",
+      "name": "2.ª CIRCULAR",
+      "operator": "AZULILUSTRE, LDA.",
+      "nif": "514969083",
+      "street": "Segunda Circular, sentido S/N, Avenida Marechal Craveiro Lopes, Posto de Abastecimento da Repsol",
+      "postal_code": "1700-288",
+      "locality": "Lisboa",
+      "parish": "Alvalade",
+      "municipality": "Lisboa",
+      "municipality_code": "1106",
+      "district": "Lisboa",
+      "district_code": "11",
+      "latitude": 38.76271890103357,
+      "longitude": -9.1409413761795,
+      "license_status": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 1,
+    "total": 2802,
+    "pages": 2802
+  }
+}`,
+    limitations: [
+      'O catálogo Infarmed actualiza-se semanalmente (segunda-feira 04:00, hora de Lisboa). As farmácias de serviço actualizam-se às 09:05 e 21:05 (hora de Lisboa).',
+      'O parâmetro municipality no catálogo e em /servico exige o código INE (ex.: 1106); o nome do concelho devolve erro.',
+      '/municipios devolve os 308 concelhos de uma vez; page e limit não paginam.',
+      'license_status veio null no detalhe consultado. 3 farmácias do catálogo ainda não têm coordenadas (stats.coords_pending no /meta).',
     ],
   },
 ]

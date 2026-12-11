@@ -143,6 +143,23 @@ describe('docs routes', () => {
       '/docs/gtfs',
       '/docs/parlamento',
       '/docs/sns',
+      '/docs/farmacias',
     ])
+  })
+
+  it('loads /docs/farmacias with Infarmed and Linha 1400 sources', () => {
+    renderDocs('/docs/farmacias')
+    expect(screen.getByRole('heading', { name: /Farmácias e Farmácias de Serviço/ })).toBeInTheDocument()
+    expect(screen.getByText('/v1/farmacias/servico/:municipality')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /INFARMED/ })).toHaveAttribute(
+      'href',
+      'https://extranet.infarmed.pt/LicenciamentoMais-fo/pages/public/listaFarmacias.xhtml',
+    )
+    expect(screen.getByRole('link', { name: /Linha 1400/ })).toHaveAttribute('href', 'https://www.1400safe.pt/')
+    expect(document.body.textContent).not.toMatch(/farmaciasdeservico\.net/i)
+    const nav = screen.getByRole('navigation', { name: 'Índice da documentação' })
+    expect(within(nav).getByRole('link', { name: 'Farmácias' })).toHaveAttribute('href', '/docs/farmacias')
+    expect(within(nav).getByRole('link', { name: 'Farmácias' })).toHaveAttribute('aria-current', 'page')
+    expect(document.title).toMatch(/Farmácias e Farmácias de Serviço/)
   })
 })

@@ -28,7 +28,7 @@ export function ComecarPage() {
         Referência da API Aberta
       </h1>
       <p className="text-slate-500 mt-2 mb-8 text-lg max-w-3xl">
-        18 APIs públicas no host{' '}
+        19 APIs públicas no host{' '}
         <a
           href="https://api.apiaberta.pt"
           className="font-medium no-underline hover:underline"
@@ -75,7 +75,7 @@ export function AutenticacaoPage() {
     <section>
       <SectionHeading icon={Shield}>Autenticação</SectionHeading>
       <p className="text-slate-600 text-sm leading-relaxed mb-4">
-        A chave é opcional nos 18 prefixos de dados. Sem{' '}
+        A chave é opcional nos 19 prefixos de dados. Sem{' '}
         <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs">X-API-Key</code> o pedido
         conta para o limite do endereço de Internet Protocol (IP). Com chave, conta para o limite da chave.
         Rotas de conta, administração e webhooks exigem JWT ou chave.
