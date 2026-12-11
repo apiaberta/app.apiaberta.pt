@@ -147,21 +147,35 @@ export function SectionHeading({ icon: Icon, headingLevel = 1, children }) {
   )
 }
 
+function dataSources(api) {
+  if (api.sources?.length) return api.sources
+  return api.source ? [api.source] : []
+}
+
+function SourceLinks({ api }) {
+  return dataSources(api).map((src, index) => (
+    <span key={src.url || src.entity}>
+      {index > 0 ? <span className="text-slate-400"> · </span> : null}
+      <a
+        href={src.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium no-underline hover:underline"
+        style={{ color: '#15803D' }}
+      >
+        {src.entity}
+      </a>
+    </span>
+  ))
+}
+
 export function ApiBody({ api }) {
   return (
     <>
       <p className="text-slate-600 text-sm leading-relaxed mb-4">{api.description}</p>
       <p className="text-sm text-slate-600 mb-5">
         <span className="font-medium text-slate-700">Fonte dos dados: </span>
-        <a
-          href={api.source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium no-underline hover:underline"
-          style={{ color: '#15803D' }}
-        >
-          {api.source.entity}
-        </a>
+        <SourceLinks api={api} />
         <span className="text-slate-400"> · </span>
         <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs">{api.prefix}</code>
         {api.version ? (

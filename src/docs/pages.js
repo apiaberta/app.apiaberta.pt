@@ -115,7 +115,10 @@ export function legacyHashPath(pathname, hash) {
 }
 
 function haystackFor(page, extra = '') {
-  return `${page.title} ${page.heading || ''} ${page.slug} ${page.api?.prefix || ''} ${page.api?.description || ''} ${extra}`.toLowerCase()
+  const sources = (page.api?.sources || (page.api?.source ? [page.api.source] : []))
+    .map((src) => `${src.entity || ''} ${src.url || ''}`)
+    .join(' ')
+  return `${page.title} ${page.heading || ''} ${page.slug} ${page.api?.prefix || ''} ${page.api?.description || ''} ${sources} ${extra}`.toLowerCase()
 }
 
 export function buildSearchIndex(pages = DOC_PAGES) {
