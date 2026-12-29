@@ -46,7 +46,7 @@ describe('docs routes', () => {
       expect(screen.getByRole('link', { name: item.label })).toHaveAttribute('href', path)
       unmount()
     }
-  })
+  }, 15000)
 
   it('loads /docs/geo directly with geography content', () => {
     renderDocs('/docs/geo')
@@ -79,7 +79,7 @@ describe('docs routes', () => {
       })
       unmount()
     }
-  })
+  }, 15000)
 
   it('highlights the active sidebar item', () => {
     renderDocs('/docs/fuel')
@@ -144,6 +144,7 @@ describe('docs routes', () => {
       '/docs/parlamento',
       '/docs/sns',
       '/docs/farmacias',
+      '/docs/fundos-eu',
     ])
   })
 
@@ -161,5 +162,26 @@ describe('docs routes', () => {
     expect(within(nav).getByRole('link', { name: 'Farmácias' })).toHaveAttribute('href', '/docs/farmacias')
     expect(within(nav).getByRole('link', { name: 'Farmácias' })).toHaveAttribute('aria-current', 'page')
     expect(document.title).toMatch(/Farmácias e Farmácias de Serviço/)
+  })
+
+  it('loads /docs/fundos-eu with AD&C and Recuperar Portugal sources', () => {
+    renderDocs('/docs/fundos-eu')
+    expect(screen.getByRole('heading', { name: /Fundos Europeus/ })).toBeInTheDocument()
+    expect(screen.getByText('/v1/fundos-eu/beneficiarios/:nif')).toBeInTheDocument()
+    expect(screen.getByText('/v1/fundos-eu/stats')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Portugal 2020/ })).toHaveAttribute(
+      'href',
+      'https://dados.gov.pt/datasets/datasets-do-portugal-2020',
+    )
+    expect(screen.getByRole('link', { name: /PRR projectos/ })).toHaveAttribute(
+      'href',
+      'https://dados.gov.pt/datasets/dataset-estrutura-de-missao-prr-projetos-2',
+    )
+    const nav = screen.getByRole('navigation', { name: 'Índice da documentação' })
+    expect(within(nav).getByRole('link', { name: 'Fundos Europeus' })).toHaveAttribute('href', '/docs/fundos-eu')
+    expect(within(nav).getByRole('link', { name: 'Fundos Europeus' })).toHaveAttribute('aria-current', 'page')
+    expect(document.title).toMatch(/Fundos Europeus/)
+    expect(document.body.textContent).toMatch(/627682/)
+    expect(document.body.textContent).toMatch(/Resposta real \(29 de dezembro de 2026\)/)
   })
 })

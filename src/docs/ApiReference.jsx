@@ -195,7 +195,7 @@ export function ApiBody({ api }) {
       <p className="text-sm font-medium text-slate-700 mb-2">Exemplo de pedido</p>
       <CodeBlock code={api.curl} language="bash" label="cURL" />
       <p className="text-sm font-medium text-slate-700 mb-2 mt-5">
-        Resposta real ({CAPTURED_AT})
+        Resposta real ({api.capturedAt || CAPTURED_AT})
       </p>
       <CodeBlock code={api.response} language="json" label={api.responseLabel || '200 OK'} />
       <RateNote />

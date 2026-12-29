@@ -108,7 +108,7 @@ function PrevNext({ page }) {
   )
 }
 
-function SourceCta() {
+function SourceCta({ capturedAt = CAPTURED_AT }) {
   return (
     <div
       className="rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-4 mt-10"
@@ -117,7 +117,7 @@ function SourceCta() {
       <div className="flex-1">
         <h3 className="font-semibold text-white mb-1 text-base">Código-fonte dos connectors</h3>
         <p className="text-sm m-0" style={{ color: '#94A3B8' }}>
-          Rotas e parâmetros desta página vêm dos repositórios em github.com/apiaberta. Respostas capturadas em {CAPTURED_AT}.
+          Rotas e parâmetros desta página vêm dos repositórios em github.com/apiaberta. Respostas capturadas em {capturedAt}.
         </p>
       </div>
       <a
@@ -225,7 +225,7 @@ export default function DocsLayout() {
 
           <div className="flex-1 min-w-0">
             <Outlet />
-            <SourceCta />
+            <SourceCta capturedAt={page?.api?.capturedAt} />
             <PrevNext page={page} />
           </div>
         </div>
