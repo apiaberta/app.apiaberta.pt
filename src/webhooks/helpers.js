@@ -29,6 +29,7 @@ const SERVICE_TITLES = {
   '/v1/parlamento': 'Parlamento',
   '/v1/sns': 'SNS Transparência',
   '/v1/farmacias': 'Farmácias',
+  '/v1/fundos-eu': 'Fundos Europeus',
   '/v1/prr': 'PRR',
   '/v1/pt2030': 'Portugal 2030',
 }

@@ -25,6 +25,7 @@ export const NAV = [
   { href: '#parlamento', label: 'Parlamento' },
   { href: '#sns', label: 'SNS Transparência' },
   { href: '#farmacias', label: 'Farmácias' },
+  { href: '#fundos-eu', label: 'Fundos Europeus' },
 ]
 
 const GET = 'GET'
@@ -1200,6 +1201,115 @@ export const APIS = [
       'O parâmetro municipality no catálogo e em /servico exige o código INE (ex.: 1106); o nome do concelho devolve erro.',
       '/municipios devolve os 308 concelhos de uma vez; page e limit não paginam.',
       'license_status veio null no detalhe consultado. 3 farmácias do catálogo ainda não têm coordenadas (stats.coords_pending no /meta).',
+    ],
+  },
+  {
+    id: 'fundos-eu',
+    title: 'Fundos Europeus',
+    prefix: '/v1/fundos-eu',
+    version: '1.0.0',
+    capturedAt: '29 de dezembro de 2026',
+    description:
+      'Listas oficiais de beneficiários e projectos de fundos europeus em Portugal: Portugal 2020, REACT-EU, MAR 2020, Portugal 2030 e PRR. Ingestão diária às 04:00 (hora de Lisboa) a partir de dados.gov.pt. As pessoas singulares vêm anonimizadas e só entram em contagens.',
+    sources: [
+      {
+        entity: 'AD&C — Portugal 2020 (inclui REACT-EU e MAR 2020)',
+        url: 'https://dados.gov.pt/datasets/datasets-do-portugal-2020',
+      },
+      {
+        entity: 'AD&C — Portugal 2030 operações',
+        url: 'https://dados.gov.pt/datasets/datasets-pt2030-03-lista-de-operacoes-pt2030',
+      },
+      {
+        entity: 'AD&C — Portugal 2030 entidades',
+        url: 'https://dados.gov.pt/datasets/datasets-pt2030-05-lista-de-entidades-pt2030',
+      },
+      {
+        entity: 'Estrutura de Missão Recuperar Portugal — PRR projectos',
+        url: 'https://dados.gov.pt/datasets/dataset-estrutura-de-missao-prr-projetos-2',
+      },
+      {
+        entity: 'Estrutura de Missão Recuperar Portugal — PRR entidades',
+        url: 'https://dados.gov.pt/datasets/dataset-estrutura-de-missao-prr-entidades-1',
+      },
+    ],
+    endpoints: [
+      ep('/v1/fundos-eu/stats', 'Totais por fonte, NIF distintos, empresas e última actualização.'),
+      ep('/v1/fundos-eu/fontes', 'Cada fonte com URL oficial, licença, last_modified e contagens.'),
+      ep('/v1/fundos-eu/beneficiarios', 'Beneficiários identificados por NIF (pessoas singulares excluídas).', [
+        p('nif', 'string', { example: '504972944', desc: 'NIF com exactamente 9 dígitos.' }),
+        p('nome', 'string', { example: 'estrela', desc: 'Pesquisa no nome, sem distinguir acentos.' }),
+        p('fonte', 'string', { example: 'prr', desc: 'pt2020, react-eu, mar2020, pt2030 ou prr.' }),
+        p('periodo', 'string', { example: '2014-2020', desc: '2014-2020, 2021-2027 ou prr.' }),
+        p('tipo', 'string', { example: 'empresa', desc: 'empresa, organismo-publico ou outro. individual-anonymised devolve 400.' }),
+        p('page', 'integer', { example: '1' }),
+        p('limit', 'integer', { example: '1', desc: 'Predefinição 20, máximo 100.' }),
+      ]),
+      ep('/v1/fundos-eu/beneficiarios/:nif', 'Todos os fundos europeus desse NIF, por fonte e programa.', [
+        p('nif', 'string', { required: true, in: 'path', example: '504972944', desc: 'NIF com exactamente 9 dígitos.' }),
+      ]),
+      ep('/v1/fundos-eu/projetos', 'Projectos e operações financiados.', [
+        p('nif', 'string', { example: '504972944', desc: 'NIF do beneficiário principal ou de uma participação.' }),
+        p('fonte', 'string', { example: 'mar2020', desc: 'pt2020, react-eu, mar2020, pt2030 ou prr.' }),
+        p('programa', 'string', { example: 'PRR', desc: 'Pesquisa no nome do programa.' }),
+        p('concelho', 'string', { example: 'Lisboa', desc: 'Só existe nas entidades do PRR (localizacao_sede).' }),
+        p('periodo', 'string', { example: '2014-2020', desc: '2014-2020, 2021-2027 ou prr.' }),
+        p('page', 'integer', { example: '1' }),
+        p('limit', 'integer', { example: '1', desc: 'Predefinição 20, máximo 100.' }),
+      ]),
+      ep('/v1/fundos-eu/projetos/:id', 'Detalhe de um projecto. id = fonte:codigo_operacao. Os códigos PRR com barras também são aceites.', [
+        p('id', 'string', { required: true, in: 'path', example: 'mar2020:MAR20-01-77P1-FEAMP-000006', desc: 'fonte:codigo_operacao, ou só o código com ?fonte=.' }),
+      ]),
+      ep('/v1/fundos-eu/meta', 'Metadados do conector, fontes, frequência de actualização e estatísticas.'),
+    ],
+    curl: `curl "https://api.apiaberta.pt/v1/fundos-eu/stats"`,
+    responseLabel: '200 OK — /v1/fundos-eu/stats (por_fonte e fontes truncados)',
+    response: `{
+  "data": {
+    "projetos": 627682,
+    "entidades": 104038,
+    "nifs_distintos": 104005,
+    "empresas": 102496,
+    "organismos_publicos": 1039,
+    "outros": 503,
+    "nifs_invalidos": 33,
+    "participacoes_individuos_anonimizados": 444068,
+    "por_fonte": [
+      {
+        "fonte": "pt2020",
+        "projetos": 73088,
+        "participacoes": 92131,
+        "nifs_distintos": 25918,
+        "empresas": 25163,
+        "individuos_anonimizados": 18706,
+        "ultima_atualizacao": "2026-12-29T20:18:29.030Z",
+        "last_modified": "2026-03-27T16:30:33.960000+00:00"
+      }
+    ],
+    "atualizado_em": "2026-12-29T20:35:38.486Z"
+  },
+  "fontes": [
+    {
+      "recurso": "pt2020-beneficiarios",
+      "fonte": "pt2020",
+      "entidade": "Agência para o Desenvolvimento e Coesão, I.P. (AD&C)",
+      "dataset_url": "https://dados.gov.pt/datasets/datasets-do-portugal-2020",
+      "licenca": "CC-BY-4.0",
+      "licenca_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_url": "https://dados.gov.pt/api/1/datasets/r/fed6f95a-45a4-4d6c-90af-9d55e4a5a802",
+      "last_modified": "2026-03-31T15:43:18.358000+00:00",
+      "linhas": 175143,
+      "atualizado_em": "2026-12-29T20:15:29.029Z"
+    }
+  ]
+}`,
+    limitations: [
+      'A ingestão corre às 04:00 Europe/Lisbon. Se o last_modified da origem não mudou, o ficheiro não é descarregado outra vez.',
+      'GET /v1/fundos-eu/beneficiarios?tipo=individual-anonymised devolve 400: as pessoas singulares só entram em agregados (participacoes_individuos_anonimizados).',
+      'O concelho só existe nas entidades do PRR. As listas PT2020 e PT2030 desta fase não trazem concelho.',
+      'REACT-EU aparece em /stats e no filtro fonte=react-eu, mas /fontes agrupa esses recursos em pt2020.',
+      'Os prefixos /v1/prr e /v1/pt2030 são conectores distintos, com listas estáticas de componentes — não são este conjunto de beneficiários e projectos.',
+      'Na captura de 29 de dezembro de 2026, /stats tinha 627682 projectos, 104038 entidades e 104005 NIF distintos; last_modified do PT2020 era março de 2026 e o do PRR era o próprio dia.',
     ],
   },
 ]
