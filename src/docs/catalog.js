@@ -517,10 +517,10 @@ export const APIS = [
     prefix: '/v1/geo',
     version: '1.0.1',
     description:
-      'Distritos, municípios, freguesias e pesquisa de código postal. Hierarquia administrativa com base na Carta Administrativa Oficial de Portugal (CAOP, DGT).',
+      'Distritos, municípios, freguesias e códigos postais. Hierarquia administrativa com base na Carta Administrativa Oficial de Portugal (CAOP, DGT). Os códigos postais vêm de dados abertos: OpenStreetMap (ODbL) e, quando disponível, a Base Nacional de Moradas do INE (CC BY 4.0). A cobertura é parcial e não é a lista oficial dos CTT. Atribuição: © contribuidores OpenStreetMap, ODbL.',
     source: {
-      entity: 'DGT — CAOP',
-      url: 'https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop',
+      entity: 'DGT — CAOP; OpenStreetMap (ODbL); INE (CC BY 4.0)',
+      url: 'https://www.openstreetmap.org/copyright',
     },
     endpoints: [
       ep('/v1/geo/districts', 'Lista de distritos', [
@@ -543,27 +543,39 @@ export const APIS = [
       ep('/v1/geo/parishes', 'Freguesias (filtro por município)', [
         p('municipality', 'string', { example: 'Alenquer', desc: 'Nome do município. Lisboa devolveu 0 resultados.' }),
       ]),
-      ep('/v1/geo/postal/:code', 'Pesquisa de código postal', [
-        p('code', 'string', { required: true, in: 'path', example: '1000-001', desc: 'Formato XXXX-XXX.' }),
+      ep('/v1/geo/postal/search', 'Pesquisa de códigos postais pelo nome da rua', [
+        p('q', 'string', { required: true, example: 'liberd av', desc: 'Mínimo 3 letras. Insensível a maiúsculas e acentos. Aceita abreviaturas (av, r, pç) e palavras por qualquer ordem.' }),
+        p('municipality', 'string', { example: 'Lisboa', desc: 'Filtro por concelho.' }),
+        p('locality', 'string', { example: 'Lisboa', desc: 'Filtro por localidade.' }),
+        p('limit', 'integer', { example: '10', desc: 'Predefinição 10, máximo 50.' }),
       ]),
-      ep('/v1/geo/meta', 'Contagens e last_sync'),
+      ep('/v1/geo/postal/:code', 'Lookup de código postal (dados abertos, cobertura parcial)', [
+        p('code', 'string', { required: true, in: 'path', example: '1000-001', desc: 'Formato XXXX-XXX ou 7 dígitos.' }),
+        p('fields', 'string', { example: 'basic', desc: 'basic devolve a lista de ruas sem pontos. Sem este parâmetro mantém o formato completo, preenchido com dados locais.' }),
+      ]),
+      ep('/v1/geo/meta', 'Contagens, fontes, licenças e cobertura postal'),
     ],
-    curl: `curl "https://api.apiaberta.pt/v1/geo/postal/1000-001"`,
-    responseLabel: '200 OK — /v1/geo/postal/1000-001 (arrays truncados)',
+    curl: `curl "https://api.apiaberta.pt/v1/geo/postal/search?q=liberd%20av"`,
+    responseLabel: '200 OK — /v1/geo/postal/search?q=liberd av (exemplo ilustrativo)',
     response: `{
-  "CP": "1000-001",
-  "CP4": "1000",
-  "CP3": "001",
-  "Distrito": "Lisboa",
-  "Concelho": "Lisboa",
-  "Localidade": "Lisboa",
-  "Designação Postal": "LISBOA",
-  "ruas": ["R AÇORES"],
-  "municipio": "Lisboa",
-  "codigoineDistrito": "11",
-  "codigoineMunicipio": "1106"
+  "data": [
+    {
+      "postal_code": "1250-096",
+      "street": "Avenida da Liberdade",
+      "section": null,
+      "place": null,
+      "locality": "Lisboa",
+      "postal_designation": null,
+      "municipality": "Lisboa",
+      "district": "Lisboa"
+    }
+  ],
+  "total": 1
 }`,
     limitations: [
+      'A cobertura dos códigos postais é parcial: vem de moradas OpenStreetMap e da Base Nacional de Moradas do INE, não da lista oficial dos CTT. Um código sem moradas locais devolve 404.',
+      'Campos sem dado, como section ou Troço, vêm null. Os pontos do lookup completo vêm das moradas com coordenadas.',
+      'Atribuição obrigatória: © contribuidores OpenStreetMap, ODbL. Quando houver dados INE: INE, CC BY 4.0.',
       'GET /v1/geo/parishes?municipality=lisboa e GET /v1/geo/municipalities/lisboa/parishes devolveram count: 0. As freguesias de Lisboa não estão indexadas com esse nome.',
       'GET /v1/geo/districts/:id inclui GeoJSON com milhares de pontos — pesado para clientes.',
       'As respostas de distritos/municípios incluem campos internos MongoDB (_id, __v).',
