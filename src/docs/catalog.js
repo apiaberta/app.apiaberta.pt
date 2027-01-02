@@ -558,18 +558,19 @@ export const APIS = [
     curl: `curl "https://api.apiaberta.pt/v1/geo/postal/search?q=liberd%20av"`,
     responseLabel: '200 OK — /v1/geo/postal/search?q=liberd av (exemplo ilustrativo)',
     response: `{
-  "query": "liberd av",
-  "count": 1,
-  "results": [
+  "data": [
     {
       "postal_code": "1250-096",
       "street": "Avenida da Liberdade",
       "section": null,
+      "place": null,
       "locality": "Lisboa",
+      "postal_designation": null,
       "municipality": "Lisboa",
       "district": "Lisboa"
     }
-  ]
+  ],
+  "total": 1
 }`,
     limitations: [
       'A cobertura dos códigos postais é parcial: vem de moradas OpenStreetMap e da Base Nacional de Moradas do INE, não da lista oficial dos CTT. Um código sem moradas locais devolve 404.',
